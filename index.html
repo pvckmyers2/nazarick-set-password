@@ -30,15 +30,15 @@ history.replaceState(null, "", location.pathname);
 const input = document.getElementById("pw");
 const button = document.getElementById("go");
 const msg = document.getElementById("msg");
-if (!token || type !== "invite") {
+if (!token || (type !== "invite" && type !== "recovery")) {
   token = null;
   input.disabled = true;
   button.disabled = true;
-  msg.textContent = "Tautan invite tidak membawa sesi invite. Minta invite baru.";
+  msg.textContent = "Tautan tidak membawa sesi invite atau recovery. Minta tautan baru.";
 }
 button.addEventListener("click", async () => {
   if (!token || !input.value) {
-    msg.textContent = "Kata sandi belum diisi atau sesi invite tidak ada.";
+    msg.textContent = "Kata sandi belum diisi atau sesi invite/recovery tidak ada.";
     return;
   }
   button.disabled = true;
@@ -60,7 +60,7 @@ button.addEventListener("click", async () => {
     input.disabled = true;
     token = null;
   } catch {
-    msg.textContent = "Gagal menyimpan. Minta invite baru bila tautan kedaluwarsa.";
+    msg.textContent = "Gagal menyimpan. Minta tautan baru bila tautan kedaluwarsa.";
     button.disabled = false;
   } finally {
     input.value = "";
