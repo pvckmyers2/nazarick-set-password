@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://gxkzsuiarzoutweggamv.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Tetapkan kata sandi kursi Nazarick</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:24rem;margin:3rem auto;padding:0 1rem;line-height:1.5}
+input{box-sizing:border-box;width:100%;padding:.65rem}
+button{margin-top:.8rem;padding:.65rem 1rem}
+</style>
+</head>
+<body>
+<h1>Tetapkan kata sandi kursi</h1>
+<p>Tempel kata sandi yang sama persis dengan yang kamu simpan di konektor kustom kursimu. Nilai hanya dikirim ke Supabase Auth proyek Nazarick app baru.</p>
+<label for="pw">Kata sandi kursi</label>
+<input id="pw" type="password" autocomplete="new-password">
+<button id="go" type="button">Simpan kata sandi</button>
+<p id="msg" role="status"></p>
+<script>
+"use strict";
+const SUPABASE_URL = "https://gxkzsuiarzoutweggamv.supabase.co";
+const PUBLISHABLE_KEY = "sb_publishable_pF_T9HXLcbdnGfku_tzwVQ_voPVpj4_";
+const frag = new URLSearchParams(location.hash.slice(1));
+let token = frag.get("access_token");
+const type = frag.get("type");
+history.replaceState(null, "", location.pathname);
+const input = document.getElementById("pw");
+const button = document.getElementById("go");
+const msg = document.getElementById("msg");
+if (!token || type !== "invite") {
+  token = null;
+  input.disabled = true;
+  button.disabled = true;
+  msg.textContent = "Tautan invite tidak membawa sesi invite. Minta invite baru.";
+}
+button.addEventListener("click", async () => {
+  if (!token || !input.value) {
+    msg.textContent = "Kata sandi belum diisi atau sesi invite tidak ada.";
+    return;
+  }
+  button.disabled = true;
+  msg.textContent = "Menyimpan...";
+  try {
+    const res = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      method: "PUT",
+      headers: {
+        "content-type": "application/json",
+        "apikey": PUBLISHABLE_KEY,
+        "authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ password: input.value }),
+      cache: "no-store",
+      referrerPolicy: "no-referrer"
+    });
+    if (!res.ok) throw new Error("update_failed");
+    msg.textContent = "Kata sandi tersimpan. Tutup halaman ini.";
+    input.disabled = true;
+    token = null;
+  } catch {
+    msg.textContent = "Gagal menyimpan. Minta invite baru bila tautan kedaluwarsa.";
+    button.disabled = false;
+  } finally {
+    input.value = "";
+  }
+});
+</script>
+</body>
+</html>
